@@ -52,7 +52,7 @@ Write-Host "Destino: $Destino"
 
 # ---------- Diapositivas, índice y letras ----------
 $t0 = Get-Date
-& robocopy (Join-Path $raiz 'Letra') (Join-Path $Destino 'Letra') '*.jpg' '*.jpeg' '*.png' /E /XF 'Thumbs.db' '.DS_Store' /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
+& robocopy (Join-Path $raiz 'Letra') (Join-Path $Destino 'Letra') '*.jpg' '*.jpeg' '*.png' '*.webp' /E /XF 'Thumbs.db' '.DS_Store' /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "robocopy falló copiando Letra ($LASTEXITCODE)" }
 New-Item -ItemType Directory -Force (Join-Path $Destino 'Resources') | Out-Null
 Copy-Item (Join-Path $raiz 'Resources\index.html') (Join-Path $Destino 'Resources\index.html') -Force
