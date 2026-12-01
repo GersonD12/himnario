@@ -1,0 +1,17 @@
+# Compilación
+/src-tauri/target/
+/src-tauri/gen/
+
+# Contenido con derechos de autor: nunca al repositorio
+/contenido/
+/contenido-app/
+*.mp3
+*.zip
+Letra/
+Musica/
+# Letras en texto sacadas de las diapositivas (también tienen derechos de autor)
+letras.json
+letras-usuario.json
+ocr-*.json
+alt-*.json
+revisar-letras.txt

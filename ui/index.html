@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Himnario</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <!-- Íconos (generados con Higgsfield, GPT Image 2.6 en SVG). Se usan con <svg class="i"><use href="#i-nombre"/></svg>
+       y toman el color del texto (currentColor). -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-play" viewBox="22 22 180 180" fill="currentColor"><path d="M70 63Q70 48 84 56L177 111Q191 120 177 129L84 184Q70 192 70 177Z"/></symbol>
+    <symbol id="i-pause" viewBox="246 22 180 180" fill="currentColor"><rect x="280" y="52" width="44" height="136" rx="14"/><rect x="348" y="52" width="44" height="136" rx="14"/></symbol>
+    <symbol id="i-next" viewBox="470 22 180 180" fill="currentColor"><path d="M497 72Q497 56 511 64L587 110Q601 119 587 128L511 175Q497 183 497 167Z"/><rect x="599" y="55" width="24" height="128" rx="12"/></symbol>
+    <symbol id="i-volume" viewBox="694 22 180 180" fill="currentColor"><path d="M695 103Q695 89 709 89H728L768 57Q783 46 783 64V174Q783 192 768 181L728 149H709Q695 149 695 135Z"/><path d="M804 92Q826 119 804 146M832 70Q870 119 832 168" fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="918 22 180 180" fill="currentColor"><path d="M915 103Q915 89 929 89H948L988 57Q1003 46 1003 64V174Q1003 192 988 181L948 149H929Q915 149 915 135Z"/><path d="M1031 97L1073 139M1073 97L1031 139" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"/></symbol>
+    <symbol id="i-gear" viewBox="22 246 180 180" fill="currentColor"><path fill-rule="evenodd" transform="translate(0 -14)" d="M102 264H122Q132 264 134 275L136 286L147 291L158 284Q166 279 173 287L181 295Q187 302 182 310L176 321L181 332L191 334Q201 336 201 346V357Q201 367 190 369L179 371L174 382L180 392Q185 401 178 408L170 416Q163 423 154 417L144 411L133 416L131 427Q129 437 119 437H107Q97 437 95 426L93 415L82 410L72 416Q63 421 56 414L48 406Q41 399 47 390L53 380L48 369L37 367Q27 365 27 355V343Q27 333 38 331L49 329L54 318L48 308Q43 299 50 292L58 284Q65 277 74 283L84 289L95 284L97 273Q98 264 102 264ZM114 319A30 30 0 1 0 114 379A30 30 0 1 0 114 319Z"/></symbol>
+    <symbol id="i-cast" viewBox="246 246 180 180"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M264 320V291Q264 280 277 280H403Q416 280 416 293V367Q416 380 403 380H345" stroke-width="16"/><path d="M264 350A51 51 0 0 1 315 401" stroke-width="14"/><path d="M264 382A19 19 0 0 1 283 401" stroke-width="14"/><path d="M334 381V408H373" stroke-width="16"/></g></symbol>
+    <symbol id="i-cast-stop" viewBox="470 246 180 180"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="484" y="280" width="152" height="100" rx="14"/><path d="M560 381V408M530 408H590M545 315L575 345M575 315L545 345"/></g></symbol>
+    <symbol id="i-slides" viewBox="694 246 180 180" fill="currentColor"><path fill-rule="evenodd" d="M713 264H855Q866 264 866 275V397Q866 408 855 408H713Q702 408 702 397V275Q702 264 713 264ZM716 279V291H729V279ZM748 279V291H761V279ZM780 279V291H793V279ZM812 279V291H825V279ZM840 279V291H852V279ZM716 381V393H729V381ZM748 381V393H761V381ZM780 381V393H793V381ZM812 381V393H825V381ZM840 381V393H852V381ZM718 308V364H754V308ZM766 308V364H802V308ZM814 308V364H850V308Z"/></symbol>
+    <symbol id="i-playlist" viewBox="918 246 180 180" fill="currentColor"><rect x="928" y="286" width="116" height="20" rx="10"/><rect x="928" y="326" width="96" height="20" rx="10"/><rect x="928" y="366" width="88" height="20" rx="10"/><path d="M1034 330Q1034 317 1045 324L1084 349Q1095 356 1084 363L1045 387Q1034 394 1034 381Z"/></symbol>
+    <symbol id="i-playlist-add" viewBox="22 470 180 180" fill="currentColor"><rect x="36" y="502" width="122" height="20" rx="10"/><rect x="36" y="542" width="98" height="20" rx="10"/><rect x="36" y="582" width="84" height="20" rx="10"/><path d="M166 556V606M141 581H191" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"/></symbol>
+    <symbol id="i-edit" viewBox="246 470 180 180" fill="currentColor"><rect x="258" y="560" width="69" height="20" rx="10"/><rect x="258" y="602" width="112" height="20" rx="10"/><path d="M340 557L382 515L408 541L366 583L330 593Z M390 507L398 499Q408 489 418 499L424 505Q434 515 424 525L416 533Z"/></symbol>
+    <symbol id="i-sliders" viewBox="470 470 180 180"><g fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><path d="M486 508H634M486 560H634M486 612H634"/><path d="M518 493V523M598 545V575M542 597V627" stroke-width="27"/></g></symbol>
+    <symbol id="i-info" viewBox="694 470 180 180" fill="currentColor"><path fill-rule="evenodd" d="M784 482A78 78 0 1 1 784 638A78 78 0 1 1 784 482ZM784 508A10 10 0 1 0 784 528A10 10 0 1 0 784 508ZM775 548V605Q775 609 779 609H789Q793 609 793 605V548Q793 544 789 544H779Q775 544 775 548Z"/></symbol>
+    <symbol id="i-lyrics" viewBox="918 470 180 180" fill="currentColor"><rect x="916" y="502" width="111" height="19" rx="9.5"/><rect x="916" y="538" width="85" height="19" rx="9.5"/><rect x="916" y="574" width="61" height="19" rx="9.5"/><path d="M1014 542Q1014 536 1020 534L1073 518Q1086 514 1086 528V591C1086 614 1050 622 1048 601C1047 589 1058 581 1070 581V543L1030 555V610C1030 633 994 641 992 620C991 608 1002 600 1014 600Z"/></symbol>
+    <symbol id="i-piano" viewBox="22 694 180 180" fill="currentColor"><path fill-rule="evenodd" d="M48 714H176Q192 714 192 730V826Q192 842 176 842H48Q32 842 32 826V730Q32 714 48 714ZM60 714V776H71V830H77V776H86V714ZM106 714V776H117V830H123V776H132V714ZM152 714V776H163V830H169V776H178V714Z"/></symbol>
+    <symbol id="i-microphone" viewBox="246 694 180 180" fill="currentColor"><rect x="307" y="700" width="58" height="101" rx="29"/><path d="M285 766V775A51 51 0 0 0 387 775V766M336 826V850M312 850H360" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.8" fill="currentColor"/><path d="M4 18l5.5-5.5 3.5 3.5 2.5-2.5L20 18"/></g></symbol>
+    <symbol id="i-black-screen" viewBox="470 694 180 180" fill="currentColor"><rect x="486" y="710" width="148" height="148" rx="24"/></symbol>
+    <symbol id="i-white-screen" viewBox="694 694 180 180"><g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><rect x="737" y="738" width="94" height="94" rx="16"/><path d="M784 698V714M784 855V871M697 785H713M855 785H871M722 723L714 715M846 723L854 715M722 847L714 855M846 847L854 855"/></g></symbol>
+    <symbol id="i-monitor" viewBox="918 694 180 180"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="926" y="716" width="164" height="98" rx="14"/><path d="M1008 816V848M974 848H1042"/></g></symbol>
+  </svg>
+
+  <!-- Bienvenida: elegir carpeta -->
+  <section id="bienvenida" hidden>
+    <div class="tarjeta">
+      <img class="logo-bienvenida" src="logo.png" alt="" width="96" height="96">
+      <h1>Himnario</h1>
+      <p>Para empezar, elija la carpeta donde están los himnos<br>(la que contiene <b>Letra</b> y <b>Musica</b>).</p>
+      <button id="btn-elegir" class="primario grande">Elegir carpeta de himnos</button>
+      <p class="sutil">También puede arrastrar la carpeta a esta ventana.</p>
+      <p id="bienvenida-error" class="error" hidden></p>
+    </div>
+    <p class="credito-bienvenida"><a href="#" class="ver-acerca">Acerca de Himnario</a></p>
+  </section>
+
+  <div id="app" hidden>
+    <header class="barra">
+      <div class="marca" id="marca" title="Inicio"><img src="logo.png" alt="" width="32" height="32"><span>Himnario</span></div>
+      <div class="buscador">
+        <input id="buscar" type="search" placeholder="Buscar por número, título o palabras de la letra…" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="barra-der">
+        <span id="estado-proy" class="pastilla" hidden>Proyectando</span>
+        <button id="btn-lista" class="ib" title="Lista de himnos (L)"><svg class="i"><use href="#i-playlist"/></svg><span id="cuenta-lista" class="cuenta" hidden>0</span></button>
+        <button id="btn-ajustes" class="ib" title="Ajustes"><svg class="i"><use href="#i-sliders"/></svg></button>
+        <button id="btn-acerca" class="ib" title="Acerca de Himnario"><svg class="i"><use href="#i-info"/></svg></button>
+      </div>
+    </header>
+
+    <main class="columnas">
+      <!-- Índice -->
+      <aside class="panel indice" id="indice">
+        <nav class="pestanas" role="tablist">
+          <button data-orden="numero" class="activa">Número</button>
+          <button data-orden="titulo">Título</button>
+          <button data-orden="tema">Temas</button>
+        </nav>
+        <ul id="lista-himnos" class="lista" tabindex="-1" title="Clic: reproducir · Clic derecho: agregar a la lista"></ul>
+        <div id="divisor" class="divisor" title="Arrastre para cambiar el ancho · Doble clic: ancho normal"></div>
+      </aside>
+
+      <!-- Himno actual -->
+      <section class="panel centro">
+        <div class="cabecera">
+          <h2 id="titulo-himno">Elija un himno</h2>
+          <!-- Modo de reproducción: siempre a la vista -->
+          <div class="modos" id="modos" role="radiogroup" aria-label="Modo de reproducción">
+            <button data-modo="letra" title="Solo letra (sin audio)"><svg class="i"><use href="#i-lyrics"/></svg><span>Letra</span></button>
+            <button data-modo="instrumental" title="Instrumental"><svg class="i"><use href="#i-piano"/></svg><span>Instrumental</span></button>
+            <button data-modo="cantado" title="Cantado"><svg class="i"><use href="#i-microphone"/></svg><span>Cantado</span></button>
+          </div>
+          <button id="btn-editar-letra" class="ib" title="Corregir la letra de este himno" hidden><svg class="i"><use href="#i-edit"/></svg></button>
+          <button id="btn-agregar" class="ib" title="Agregar a la lista (+ · clic derecho en el índice)" disabled><svg class="i"><use href="#i-playlist-add"/></svg></button>
+        </div>
+        <div id="vista" class="vista sin-himno">
+          <canvas id="vista-lienzo" hidden></canvas>
+          <div id="vista-velo"></div>
+          <!-- Inicio: himnos recientes o sugeridos (como la portada de YouTube) -->
+          <div id="vista-vacia" class="inicio">
+            <canvas id="inicio-fondo" class="inicio-fondo" width="160" height="90"></canvas>
+            <div class="sugerencias">
+              <h3 id="inicio-titulo">Sugerencias para empezar</h3>
+              <div id="inicio-grilla" class="sugeridos"></div>
+              <p class="pista">Escriba un número y pulse Enter, o busque por título o por palabras de la letra.</p>
+            </div>
+          </div>
+
+          <!-- Al terminar un himno: la diapositiva se ve oscurecida y difuminada, con sugerencias encima -->
+          <div id="fin" class="fin" hidden>
+            <div class="sugerencias">
+              <h3 id="fin-titulo">Vistos recientemente</h3>
+              <div id="fin-grilla" class="sugeridos"></div>
+            </div>
+          </div>
+
+          <!-- Controles al estilo de los reproductores de video -->
+          <div class="ctl-capa" id="ctl-capa">
+            <div class="linea" id="linea">
+              <div class="linea-fondo"></div>
+              <div class="linea-relleno" id="linea-relleno"></div>
+              <div class="linea-marcas" id="linea-marcas"></div>
+              <div class="linea-punto" id="linea-punto"></div>
+              <div class="linea-globo" id="linea-globo" hidden></div>
+            </div>
+            <div class="ctl-barra">
+              <button id="btn-play" class="ctl" title="Reproducir (Espacio)"><svg class="i"><use href="#i-play"/></svg></button>
+              <button id="btn-siguiente" class="ctl" title="Siguiente diapositiva (→)"><svg class="i"><use href="#i-next"/></svg></button>
+              <div class="vol">
+                <button id="btn-mute" class="ctl" title="Silenciar (M)"><svg class="i"><use href="#i-volume"/></svg></button>
+                <input id="volumen" type="range" min="0" max="100" value="100" title="Volumen">
+              </div>
+              <span id="tiempo" class="tiempo"></span>
+              <span id="diapo-num" class="diapo-num" title="Diapositiva"></span>
+              <span class="separador"></span>
+              <button id="btn-miniaturas" class="ctl" title="Mostrar u ocultar las diapositivas (T)"><svg class="i"><use href="#i-slides"/></svg></button>
+              <button id="btn-engrane" class="ctl" title="Opciones"><svg class="i"><use href="#i-gear"/></svg></button>
+              <button id="btn-proyectar" class="ctl" title="Proyectar (F5 · F)"><svg class="i"><use href="#i-cast"/></svg></button>
+            </div>
+          </div>
+
+          <!-- Menú de la tuerca -->
+          <div class="menu-yt" id="menu" hidden>
+            <div id="menu-principal">
+              <button class="menu-item" id="mi-pantalla"><svg class="i"><use href="#i-monitor"/></svg><span class="et">Pantalla</span><span class="valor" id="mi-pantalla-v">Automática</span><span class="flecha">›</span></button>
+              <button class="menu-item" id="mi-letra" hidden><svg class="i"><use href="#i-lyrics"/></svg><span class="et">Letra</span><span class="valor" id="mi-letra-v"></span><span class="flecha">›</span></button>
+              <button class="menu-item" id="mi-personalizar" hidden><svg class="i"><use href="#i-edit"/></svg><span class="et">Personalizar la letra…</span></button>
+              <button class="menu-item" id="mi-version" hidden><svg class="i"><use href="#i-playlist"/></svg><span class="et">Versión del audio</span><span class="valor" id="mi-version-v"></span><span class="flecha">›</span></button>
+              <button class="menu-item" id="mi-negro" role="switch" aria-checked="false"><svg class="i"><use href="#i-black-screen"/></svg><span class="et">Pantalla negra</span><span class="interruptor"></span></button>
+              <button class="menu-item" id="mi-blanco" role="switch" aria-checked="false"><svg class="i"><use href="#i-white-screen"/></svg><span class="et">Pantalla blanca</span><span class="interruptor"></span></button>
+            </div>
+            <div id="menu-sub" hidden>
+              <button class="menu-volver" id="menu-volver"><span class="flecha">‹</span> <span id="menu-sub-titulo"></span></button>
+              <div id="menu-opciones"></div>
+            </div>
+          </div>
+        </div>
+        <div id="miniaturas" class="miniaturas"></div>
+      </section>
+
+      <!-- Lista de reproducción -->
+      <aside class="panel lista-rep" id="panel-lista" aria-label="Lista de reproducción" inert>
+        <div class="cabecera-lista">
+          <h3>Lista</h3>
+          <select id="listas-guardadas" title="Abrir lista guardada"><option value="">Abrir…</option></select>
+          <button id="btn-cerrar-lista" class="icono cerrar" title="Ocultar la lista (L)">✕</button>
+        </div>
+        <ol id="lista" class="lista arrastrable"></ol>
+        <p id="lista-vacia" class="sutil">Agregue himnos con clic derecho en el índice, con «+ Lista» o con la tecla +.</p>
+        <form id="form-guardar" class="form-guardar" hidden>
+          <input id="nombre-lista" placeholder="Nombre de la lista" required>
+          <button class="primario">OK</button>
+        </form>
+        <div class="acciones-lista">
+          <button id="btn-mezclar" class="sec" title="Mezclar al azar">⇄ Mezclar</button>
+          <button id="btn-limpiar" class="sec">Limpiar</button>
+        </div>
+        <button id="btn-guardar" class="primario guardar-lista">Guardar lista</button>
+      </aside>
+    </main>
+
+  </div>
+
+  <!-- Número tecleado -->
+  <div id="numero-tecleado" hidden></div>
+
+  <!-- Ajustes -->
+  <dialog id="ajustes">
+    <form method="dialog">
+      <h3>Ajustes</h3>
+      <label class="fila">Carpeta de himnos
+        <span class="ruta" id="aj-carpeta"></span>
+        <button type="button" id="aj-cambiar" class="sec">Cambiar…</button>
+        <button type="button" id="aj-incluida" class="sec" hidden title="Usar los himnos que vienen con la app">Usar incluidos</button>
+      </label>
+      <label class="fila">Fondo de proyección
+        <select id="aj-fondo">
+          <option value="difuminado">Imagen difuminada a los lados</option>
+          <option value="negro">Negro</option>
+        </select>
+      </label>
+      <label class="fila check"><input type="checkbox" id="aj-fundido"> Transición suave entre diapositivas</label>
+      <label class="fila check"><input type="checkbox" id="aj-etiqueta"> Mostrar número y título en la proyección</label>
+      <label class="fila">Tema de la interfaz
+        <select id="aj-tema">
+          <option value="oscuro">Oscuro</option>
+          <option value="claro">Claro</option>
+        </select>
+      </label>
+
+      <h4 class="seccion">Letra en pantalla</h4>
+      <div class="fila">Mostrar
+        <div class="en-linea">
+          <select id="aj-presentacion">
+            <option value="imagenes">Imágenes originales</option>
+            <option value="texto">Letra generada</option>
+          </select>
+          <button type="button" id="aj-personalizar" class="sec">Personalizar…</button>
+        </div>
+      </div>
+      <p id="aj-sin-letras" class="sutil" hidden>No se encontró <b>letras.json</b> en la carpeta de himnos: solo se pueden usar las imágenes.</p>
+      <details class="atajos">
+        <summary>Atajos de teclado</summary>
+        <table>
+          <tr><td>Números + Enter</td><td>Ir a un himno</td></tr>
+          <tr><td>→ / ↓ / Av Pág</td><td>Siguiente diapositiva</td></tr>
+          <tr><td>← / ↑ / Re Pág</td><td>Diapositiva anterior</td></tr>
+          <tr><td>Inicio / Fin</td><td>Primera / última diapositiva</td></tr>
+          <tr><td>Espacio / K</td><td>Reproducir / pausa</td></tr>
+          <tr><td>M</td><td>Silenciar</td></tr>
+          <tr><td>F5 / F</td><td>Proyectar</td></tr>
+          <tr><td>T</td><td>Mostrar / ocultar las diapositivas</td></tr>
+          <tr><td>Esc</td><td>Quitar proyección</td></tr>
+          <tr><td>N / B</td><td>Pantalla negra / blanca</td></tr>
+          <tr><td>Clic en un himno</td><td>Abrir y reproducir</td></tr>
+          <tr><td>Clic derecho / +</td><td>Agregar a la lista</td></tr>
+          <tr><td>L</td><td>Mostrar / ocultar la lista</td></tr>
+          <tr><td>Ctrl+F</td><td>Buscar</td></tr>
+          <tr><td>F11</td><td>Pantalla completa (control)</td></tr>
+        </table>
+      </details>
+      <p id="aj-avisos" class="sutil"></p>
+      <div class="pie"><button class="primario">Cerrar</button></div>
+    </form>
+  </dialog>
+
+  <!-- Personalizar la letra generada -->
+  <dialog id="personalizar" class="personalizar">
+    <form method="dialog">
+      <h3>Personalizar la letra</h3>
+      <div class="segmento" id="es-presentacion" role="radiogroup" aria-label="Qué mostrar">
+        <button type="button" data-v="imagenes"><svg class="i"><use href="#i-slides"/></svg>Imágenes originales</button>
+        <button type="button" data-v="texto"><svg class="i"><use href="#i-lyrics"/></svg>Letra generada</button>
+      </div>
+      <p id="es-aviso" class="sutil"></p>
+      <div id="aj-estilo" class="estilo-letra">
+        <canvas id="aj-muestra" class="muestra" title="Vista previa"></canvas>
+        <div class="controles-estilo">
+          <label>Fondo
+            <select id="es-fondo">
+              <option value="incluido">Fondos incluidos</option>
+              <option value="imagen">Imagen propia</option>
+              <option value="original">Imagen del himno</option>
+              <option value="color">Color sólido</option>
+              <option value="degradado">Degradado</option>
+            </select>
+          </label>
+          <div class="galeria" id="es-galeria" role="radiogroup" aria-label="Fondos incluidos"></div>
+          <div class="en-linea" id="es-colores">
+            <label>Color <input type="color" id="es-color1"></label>
+            <label id="es-color2-l">y <input type="color" id="es-color2"></label>
+          </div>
+          <div class="fila-imagen" id="es-imagen-fila">
+            <span class="fila-imagen-info">
+              <span class="mini-img" id="es-imagen-prev" hidden></span>
+              <span id="es-imagen-nombre" class="sutil">Ninguna imagen elegida</span>
+            </span>
+            <button type="button" id="es-imagen" class="primario con-icono" title="Elegir una imagen guardada en esta computadora"><svg class="i"><use href="#i-image"/></svg>Elegir de mi computadora…</button>
+          </div>
+          <label id="es-difuminar-l">Difuminado <input type="range" id="es-difuminar" min="0" max="100" step="5"></label>
+          <label id="es-oscurecer-l">Opacidad del fondo <input type="range" id="es-oscurecer" min="15" max="100" step="5" title="100 % = imagen tal cual; menos = más oscura"></label>
+          <label>Tipo de letra <select id="es-fuente"></select></label>
+          <label>Tamaño <input type="range" id="es-escala" min="60" max="150" step="5"></label>
+          <div class="en-linea">
+            <label>Color de letra <input type="color" id="es-color"></label>
+            <label>Alinear
+              <select id="es-alinear"><option value="center">Centro</option><option value="left">Izquierda</option></select>
+            </label>
+          </div>
+          <div class="en-linea checks">
+            <label><input type="checkbox" id="es-negrita"> Negrita</label>
+            <label><input type="checkbox" id="es-sombra"> Sombra</label>
+            <label><input type="checkbox" id="es-mayusculas"> MAYÚSCULAS</label>
+            <label><input type="checkbox" id="es-estrofa"> N.º de estrofa</label>
+          </div>
+        </div>
+      </div>
+      <div class="pie">
+        <button type="button" id="es-editar" class="sec con-icono"><svg class="i"><use href="#i-edit"/></svg>Editar la letra de este himno</button>
+        <span class="separador"></span>
+        <button type="button" id="es-restablecer" class="sec">Restablecer estilo</button>
+        <button class="primario">Listo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Corregir la letra de un himno -->
+  <dialog id="editor" class="editor">
+    <form method="dialog" id="editor-form">
+      <h3 id="editor-titulo">Letra</h3>
+      <p class="sutil">Cada diapositiva va separada por una <b>línea en blanco</b>. Para el número de estrofa,
+        escriba <b>[2]</b> o <b>[Coro]</b> en la primera línea de la diapositiva. La portada se genera sola.</p>
+      <label class="fila">Cita bíblica de la portada <input id="editor-ref" placeholder="Ej.: Salmo 100:1"></label>
+      <div class="editor-cuerpo">
+        <textarea id="editor-texto" spellcheck="true" lang="es"></textarea>
+        <canvas id="editor-muestra" class="muestra" title="Vista previa de la diapositiva donde está el cursor"></canvas>
+      </div>
+      <p id="editor-aviso" class="sutil"></p>
+      <div class="pie">
+        <button type="button" id="editor-original" class="sec">Volver al texto original</button>
+        <span class="separador"></span>
+        <button type="button" id="editor-cancelar" class="sec">Cancelar</button>
+        <button type="button" id="editor-guardar" class="primario">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Acerca de -->
+  <dialog id="acerca" class="acerca">
+    <form method="dialog">
+      <img class="acerca-logo" src="logo.png" alt="" width="72" height="72">
+      <h3>Himnario</h3>
+      <p id="acerca-version" class="sutil"></p>
+      <p id="acerca-proposito" class="proposito"></p>
+      <p id="acerca-autor" class="autor" hidden></p>
+      <div class="pie centrado">
+        <button type="button" id="acerca-web" class="primario" hidden>Visitar sitio web</button>
+        <button class="sec">Cerrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <audio id="audio" preload="none"></audio>
+  <script src="comun.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

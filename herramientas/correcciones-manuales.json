@@ -1,0 +1,62 @@
+{
+  "nota": "Transcritas a mano mirando las diapositivas (imágenes). Tienen prioridad sobre el OCR y sobre el texto de la app. d = número de diapositiva (la 0 es la portada); e = etiqueta del pie («Coro» o número de estrofa).",
+  "himnos": {
+    "312": {
+      "3": { "e": "Coro", "l": ["Juntará todo el trigo en su troje,", "mas al viento el tamo esparcirá."] },
+      "4": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] },
+      "7": { "e": "Coro", "l": ["Juntará todo el trigo en su troje,", "mas al viento el tamo esparcirá."] },
+      "8": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] },
+      "11": { "e": "Coro", "l": ["Juntará todo el trigo en su troje,", "mas al viento el tamo esparcirá."] },
+      "12": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] }
+    },
+    "521": {
+      "1": { "e": "1", "l": ["Al Cristo ved,", "de Dios el Hijo eterno;", "ved al Señor,", "el grande Creador;"] },
+      "2": { "e": "", "l": ["todo abandona", "por vivir cual siervo,", "del mal rodeado", "y presa del dolor."] },
+      "3": { "e": "Coro", "l": ["Por ti todo esto", "hizo Jesús;", "¿cómo respondes", "a su divino amor?"] },
+      "4": { "e": "2", "l": ["En oración", "tu alma hoy derrama", "ante su trono", "por el pecador;"] },
+      "5": { "e": "", "l": ["lleva la luz", "de su Palabra santa", "a los que ignoran", "el divino amor."] },
+      "6": { "e": "Coro", "l": ["Por ti todo esto", "hizo Jesús;", "¿cómo respondes", "a su divino amor?"] },
+      "7": { "e": "3", "l": ["Consagra fiel", "tus bienes, mayordomo,", "que del Señor", "manejas el caudal,"] },
+      "8": { "e": "", "l": ["para que puedan", "por el mundo todo", "salvarse almas", "del poder del mal."] },
+      "9": { "e": "Coro", "l": ["Por ti todo esto", "hizo Jesús;", "¿cómo respondes", "a su divino amor?"] }
+    },
+    "522": {
+      "1": { "e": "1", "l": ["Suenen las palabras del buen Salvador:", "\"¡Oh!, traedme el diezmo al granero\"."] },
+      "2": { "e": "", "l": ["Aclamad a Cristo Dueño y Creador,", "dadle lo mejor primero."] },
+      "3": { "e": "Coro", "l": ["\"Oh, traedme el diezmo al granero,", "probadme hoy\", dice Jehová;"] },
+      "4": { "e": "", "l": ["quien sobre tierras y dinero,", "bendiciones abundantes pondrá."] },
+      "5": { "e": "2", "l": ["Cristo nuevamente vuelve a decir:", "\"Con el diezmo y liberal ofrenda,"] },
+      "6": { "e": "", "l": ["muchos el mensaje hoy podrán oír", "y hallarán la santa senda\"."] },
+      "7": { "e": "Coro", "l": ["\"Oh, traedme el diezmo al granero,", "probadme hoy\", dice Jehová;"] },
+      "8": { "e": "", "l": ["quien sobre tierras y dinero,", "bendiciones abundantes pondrá."] },
+      "9": { "e": "3", "l": ["Dad a Dios mejor y más completo don:", "vuestra vida entera y vuestra hacienda."] },
+      "10": { "e": "", "l": ["Entregad a Cristo hoy el corazón,", "que es la más preciosa ofrenda."] },
+      "11": { "e": "Coro", "l": ["\"Oh, traedme el diezmo al granero,", "probadme hoy\", dice Jehová;"] },
+      "12": { "e": "", "l": ["quien sobre tierras y dinero,", "bendiciones abundantes pondrá."] }
+    },
+    "523": {
+      "1": { "e": "1", "l": ["Los sabios dan su ciencia, los ricos plenitud,", "algunos dan sus fuerzas y otros su salud."] },
+      "2": { "e": "", "l": ["Nosotros no tenemos riquezas ni poder;", "deseamos ofrendarle, ¿qué vamos a traer?"] },
+      "3": { "e": "2", "l": ["El corazón amante, las alabanzas mil,", "y ser perseverantes al ir en pos de él."] },
+      "4": { "e": "", "l": ["Son estos los tesoros que damos al Señor,", "sus hijos más humildes con todo nuestro amor."] },
+      "5": { "e": "3", "l": ["Y todos los deberes que nos confiaron hoy", "haremos con esfuerzo para agradar a Dios."] },
+      "6": { "e": "", "l": ["Así son los tesoros que damos al gran Rey", "los grandes y pequeños de su preciosa grey."] }
+    },
+    "524": {
+      "1": { "e": "1", "l": ["Traían en silencio", "presentes al Señor;", "su amor humilde y puro", "les daba gran valor;"] },
+      "2": { "e": "", "l": ["palabras de consuelo", "y hechos de bondad,", "Jesús los recibía", "por su sinceridad."] },
+      "3": { "e": "Coro", "l": ["¿Quisieras dar a Cristo", "el más precioso don?", "Di: \"Cristo, mi Maestro,", "te doy mi corazón\"."] },
+      "4": { "e": "2", "l": ["Aparte de los otros", "un pobre viador", "miraba cómo daban", "tributos al Señor."] },
+      "5": { "e": "", "l": ["Él nada poseía;", "sentía gran amor,", "¡y cuánto anhelaba", "dar algo de valor!"] },
+      "6": { "e": "Coro", "l": ["¿Quisieras dar a Cristo", "el más precioso don?", "Di: \"Cristo, mi Maestro,", "te doy mi corazón\"."] },
+      "7": { "e": "3", "l": ["\"Señor\", clamó el hombre,", "\"acepta tú mi don,", "acepta lo que tengo:", "mi triste corazón\"."] },
+      "8": { "e": "", "l": ["Le dijo el buen Maestro", "al pobre viador:", "\"De todos los presentes", "es este el mejor\"."] },
+      "9": { "e": "Coro", "l": ["¿Quisieras dar a Cristo", "el más precioso don?", "Di: \"Cristo, mi Maestro,", "te doy mi corazón\"."] }
+    },
+    "525": {
+      "1": { "e": "1", "l": ["Con gratitud, llegamos", "a tu altar, Señor;", "gozosos te adoramos,", "cantamos con fervor."] },
+      "2": { "e": "2", "l": ["Queremos devolverte", "el diezmo sin tardar;", "por eso hoy, fielmente,", "lo vamos a entregar."] },
+      "3": { "e": "3", "l": ["Con gozo, nuestra ofrenda", "te damos, oh Señor;", "acéptala cual prenda", "de todo nuestro amor."] }
+    }
+  }
+}

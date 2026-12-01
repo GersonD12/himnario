@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Himnario — Proyección</title>
+  <style>
+    :root { --acento: #C9A961; }
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; user-select: none; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .capa { opacity: 0; }
+    .capa.visible { opacity: 1; }
+    body.fundido .capa { transition: opacity .35s ease; }
+    /* Fondo: la misma diapositiva en miniatura (64×48), ampliada y difuminada. Casi no usa memoria. */
+    #fondo {
+      inset: -6%; width: 112%; height: 112%; object-fit: cover;
+      filter: blur(40px) brightness(.55) saturate(1.1); opacity: 0; transition: opacity .35s ease;
+    }
+    body.difuminado #fondo.visible { opacity: 1; }
+    #velo { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .25s ease; background: #000; }
+    #velo.negro { opacity: 1; background: #000; }
+    #velo.blanco { opacity: 1; background: #fff; }
+    #etiqueta {
+      position: absolute; left: 2.2vw; bottom: 2vh; color: #fff; font: 600 2.2vh "Segoe UI", system-ui, sans-serif;
+      background: rgba(0,0,0,.45); padding: .4em .9em; border-radius: .5em; letter-spacing: .3px;
+    }
+    #etiqueta:empty { display: none; }
+
+    /* Controles en «pantalla grande» (solo si la proyección cubre la pantalla de control). */
+    body.con-ctl { cursor: default; }
+    .ctl-cab, .ctl-capa {
+      position: absolute; left: 0; right: 0; z-index: 5; color: #fff; font: 14px "Segoe UI", system-ui, sans-serif;
+      opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    body.con-ctl .ctl-cab, body.con-ctl .ctl-capa { opacity: 1; pointer-events: auto; }
+    .ctl-cab { top: 0; padding: 18px 24px 40px; font-size: 20px; font-weight: 600; background: linear-gradient(rgba(0,0,0,.7), rgba(0,0,0,0)); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+    .ctl-capa { bottom: 0; padding: 40px 16px 6px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.55) 45%, rgba(0,0,0,.85)); }
+    .linea { position: relative; height: 18px; margin: 0 6px; cursor: pointer; touch-action: none; }
+    .linea-fondo, .linea-relleno { position: absolute; left: 0; top: 50%; height: 4px; transform: translateY(-50%); border-radius: 2px; transition: height .1s; }
+    .linea-fondo { right: 0; background: rgba(255,255,255,.28); }
+    .linea-relleno { width: 0; background: var(--acento); }
+    .linea:hover .linea-fondo, .linea:hover .linea-relleno { height: 7px; }
+    .linea-punto { position: absolute; top: 50%; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--acento); transform: translate(-50%, -50%) scale(0); transition: transform .1s; }
+    .linea:hover .linea-punto { transform: translate(-50%, -50%) scale(1); }
+    .ctl-barra { display: flex; align-items: center; gap: 4px; height: 54px; }
+    .ctl { display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; opacity: .92; cursor: pointer; }
+    .ctl:hover:not(:disabled) { opacity: 1; background: rgba(255,255,255,.12); }
+    .ctl:disabled { opacity: .35; cursor: default; }
+    .i { width: 28px; height: 28px; display: block; pointer-events: none; filter: drop-shadow(0 0 2px rgba(0,0,0,.5)); }
+    .vol { display: flex; align-items: center; }
+    .vol input { width: 0; opacity: 0; margin: 0; transition: width .2s, opacity .2s; accent-color: var(--acento); }
+    .vol:hover input, .vol:focus-within input { width: 90px; opacity: 1; margin: 0 8px 0 2px; }
+    .tiempo, .diapo { font-size: 15px; font-variant-numeric: tabular-nums; padding: 0 10px; white-space: nowrap; }
+    .diapo { opacity: .75; }
+    .separador { flex: 1; }
+  </style>
+</head>
+<body class="fundido difuminado">
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-play" viewBox="22 22 180 180" fill="currentColor"><path d="M70 63Q70 48 84 56L177 111Q191 120 177 129L84 184Q70 192 70 177Z"/></symbol>
+    <symbol id="i-pause" viewBox="246 22 180 180" fill="currentColor"><rect x="280" y="52" width="44" height="136" rx="14"/><rect x="348" y="52" width="44" height="136" rx="14"/></symbol>
+    <symbol id="i-next" viewBox="470 22 180 180" fill="currentColor"><path d="M497 72Q497 56 511 64L587 110Q601 119 587 128L511 175Q497 183 497 167Z"/><rect x="599" y="55" width="24" height="128" rx="12"/></symbol>
+    <symbol id="i-volume" viewBox="694 22 180 180" fill="currentColor"><path d="M695 103Q695 89 709 89H728L768 57Q783 46 783 64V174Q783 192 768 181L728 149H709Q695 149 695 135Z"/><path d="M804 92Q826 119 804 146M832 70Q870 119 832 168" fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="918 22 180 180" fill="currentColor"><path d="M915 103Q915 89 929 89H948L988 57Q1003 46 1003 64V174Q1003 192 988 181L948 149H929Q915 149 915 135Z"/><path d="M1031 97L1073 139M1073 97L1031 139" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"/></symbol>
+    <symbol id="i-cast-stop" viewBox="470 246 180 180"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="484" y="280" width="152" height="100" rx="14"/><path d="M560 381V408M530 408H590M545 315L575 345M575 315L545 345"/></g></symbol>
+  </svg>
+  <canvas id="fondo" width="64" height="48"></canvas>
+  <canvas id="a" class="capa"></canvas>
+  <canvas id="b" class="capa"></canvas>
+  <div id="etiqueta"></div>
+  <div id="velo"></div>
+
+  <div class="ctl-cab" id="ctl-cab"></div>
+  <div class="ctl-capa" id="ctl">
+    <div class="linea" id="linea">
+      <div class="linea-fondo"></div>
+      <div class="linea-relleno" id="relleno"></div>
+      <div class="linea-punto" id="punto"></div>
+    </div>
+    <div class="ctl-barra">
+      <button class="ctl" id="b-play" data-a="play" title="Reproducir (Espacio)"><svg class="i"><use href="#i-play"/></svg></button>
+      <button class="ctl" data-a="sig" title="Siguiente diapositiva (→)"><svg class="i"><use href="#i-next"/></svg></button>
+      <div class="vol">
+        <button class="ctl" id="b-mute" data-a="mute" title="Silenciar (M)"><svg class="i"><use href="#i-volume"/></svg></button>
+        <input id="vol" type="range" min="0" max="100" value="100" title="Volumen">
+      </div>
+      <span id="tiempo" class="tiempo"></span>
+      <span id="diapo" class="diapo"></span>
+      <span class="separador"></span>
+      <button class="ctl" data-a="salir" title="Salir de la pantalla grande (Esc)"><svg class="i"><use href="#i-cast-stop"/></svg></button>
+    </div>
+  </div>
+  <script src="comun.js"></script>
+  <script src="proyeccion.js"></script>
+</body>
+</html>

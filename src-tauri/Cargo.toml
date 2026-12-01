@@ -1,0 +1,30 @@
+[package]
+name = "himnario"
+version = "0.1.0"
+description = "Himnario: letra y audio de himnos, ligero y rápido"
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "himnario_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Binario pequeño y rápido.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false
+incremental = false
