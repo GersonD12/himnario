@@ -81,7 +81,7 @@ document.addEventListener('keydown', (e) => {
 });
 // Clic izquierdo = siguiente diapositiva; clic derecho = anterior (fuera de la barra de controles).
 document.addEventListener('mousedown', (e) => {
-  if (e.target.closest('#ctl, #ctl-cab')) return;
+  if (e.target.closest('#ctl, #ctl-cab, #fin')) return;
   const key = e.button === 2 ? 'ArrowLeft' : 'ArrowRight';
   emitTo('main', 'tecla', { key }).catch(() => {});
 });
@@ -153,6 +153,42 @@ linea.addEventListener('pointerdown', (e) => {
   const mover = (ev) => accion('ir', fracLinea(ev));
   linea.addEventListener('pointermove', mover);
   linea.addEventListener('lostpointercapture', () => linea.removeEventListener('pointermove', mover), { once: true });
+});
+
+// ---------- Final del himno: sugerencias (en cualquier pantalla de proyección) ----------
+// Clic en una tarjeta = reproducir ese himno; clic derecho = agregar a la lista;
+// clic fuera de las tarjetas = quitar las sugerencias y ver la diapositiva.
+const fin = $('#fin');
+const finGrilla = $('#fin-grilla');
+listen('fin', ({ payload: f }) => {
+  if (!f || !f.items || !f.items.length) { fin.hidden = true; finGrilla.replaceChildren(); return; }
+  $('#fin-titulo').textContent = f.titulo || 'Sugerencias';
+  finGrilla.replaceChildren(...f.items.map((it) => {
+    const b = document.createElement('button');
+    b.dataset.n = it.n;
+    b.title = it.titulo + ' (clic derecho: agregar a la lista)';
+    const mini = document.createElement('span');
+    mini.className = 'mini';
+    if (it.img) { const img = document.createElement('img'); img.src = it.img; img.alt = ''; mini.append(img); }
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = it.n;
+    mini.append(num);
+    const tit = document.createElement('span');
+    tit.className = 'tit';
+    tit.textContent = it.titulo;
+    b.append(mini, tit);
+    return b;
+  }));
+  fin.hidden = false;
+});
+fin.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-n]');
+  accion(b ? 'abrir' : 'cerrar-fin', b ? +b.dataset.n : undefined);
+});
+fin.addEventListener('contextmenu', (e) => {
+  const b = e.target.closest('[data-n]');
+  if (b) accion('agregar', +b.dataset.n);
 });
 
 // Mostrar la ventana solo cuando ya está pintada de negro (sin destello blanco).

@@ -57,6 +57,10 @@
       "1": { "e": "1", "l": ["Con gratitud, llegamos", "a tu altar, Señor;", "gozosos te adoramos,", "cantamos con fervor."] },
       "2": { "e": "2", "l": ["Queremos devolverte", "el diezmo sin tardar;", "por eso hoy, fielmente,", "lo vamos a entregar."] },
       "3": { "e": "3", "l": ["Con gozo, nuestra ofrenda", "te damos, oh Señor;", "acéptala cual prenda", "de todo nuestro amor."] }
+    },
+    "614": {
+      "total": 2,
+      "1": { "e": "", "l": ["Amen.", "Amen.", "Amen.", "Amen, Amen, Amen."] }
     }
   }
 }

@@ -52,6 +52,27 @@
     .tiempo, .diapo { font-size: 15px; font-variant-numeric: tabular-nums; padding: 0 10px; white-space: nowrap; }
     .diapo { opacity: .75; }
     .separador { flex: 1; }
+
+    /* Final del himno en la pantalla grande: tres sugerencias, como en la ventana de control. */
+    #fin {
+      position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center;
+      padding: 4vh 4vw 12vh; color: #fff; font-family: "Segoe UI", system-ui, sans-serif; cursor: default;
+      background: rgba(0,0,0,.6); backdrop-filter: blur(4px); animation: aparecer .35s ease;
+    }
+    #fin[hidden] { display: none; }
+    @keyframes aparecer { from { opacity: 0; } }
+    #fin .caja { width: min(100%, 1200px); }
+    #fin h3 { margin: 0 0 2vh; font: 600 clamp(20px, 2.2vw, 34px) Georgia, serif; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+    #fin .grilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 32px); }
+    #fin button { display: flex; flex-direction: column; gap: 10px; padding: 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; font: inherit; min-width: 0; }
+    #fin .mini {
+      position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000;
+      box-shadow: 0 4px 18px rgba(0,0,0,.5); outline: 1px solid rgba(255,255,255,.08); transition: transform .15s, box-shadow .15s;
+    }
+    #fin button:hover .mini { transform: translateY(-3px); box-shadow: 0 8px 26px rgba(0,0,0,.6); outline: 2px solid var(--acento); }
+    #fin .mini img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    #fin .num { position: absolute; right: 8px; bottom: 8px; padding: 2px 9px; border-radius: 6px; background: rgba(0,0,0,.78); font-size: clamp(13px, 1vw, 17px); font-weight: 700; }
+    #fin .tit { font-size: clamp(15px, 1.3vw, 22px); font-weight: 600; line-height: 1.3; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
   </style>
 </head>
 <body class="fundido difuminado">
@@ -68,6 +89,7 @@
   <canvas id="b" class="capa"></canvas>
   <div id="etiqueta"></div>
   <div id="velo"></div>
+  <div id="fin" hidden><div class="caja"><h3 id="fin-titulo"></h3><div class="grilla" id="fin-grilla"></div></div></div>
 
   <div class="ctl-cab" id="ctl-cab"></div>
   <div class="ctl-capa" id="ctl">

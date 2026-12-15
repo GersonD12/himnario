@@ -4,7 +4,7 @@
   Luego se amplía el fondo x2 y se vuelve a escribir el texto, nítido, con la tipografía Fontana.
 
   Uso: powershell -File rehacer-614.ps1 -Origen "<...>\Letra\614 - Amenes" -Fuentes "<carpeta con fontana*.ttf>" -Salida "<carpeta>"
-  Deja 01.png, 02.png, 03.png en -Salida.
+  Deja 01.png (portada) y 02.png (toda la letra) en -Salida: el usuario quiere solo dos diapositivas.
 #>
 param(
   [Parameter(Mandatory)][string]$Origen,
@@ -142,23 +142,19 @@ Texto $g 'Amenes' $famNegra $tamTitulo $tinta 338 $T.baseTitulo | Out-Null
 Texto $g 'Salmo 72:19' $famTexto $tamPie $blanco $T.xPie $T.basePie | Out-Null
 $g.Dispose(); $b.Save((Join-Path $Salida '01.png'), [Drawing.Imaging.ImageFormat]::Png); $b.Dispose()
 
-# 02 y 03: letra
-$estrofas = @(@('Amen.', 'Amen.', 'Amen.', 'Amen, Amen, Amen.'), @('Amen.', 'Amen, Amen.', 'Amen.'))
-for ($n = 0; $n -lt 2; $n++) {
-  $b, $g = Nuevo-Lienzo
-  $y = $T.base1
-  foreach ($l in $estrofas[$n]) { Texto $g $l $famNegra $tamLetra $tinta $T.xLetra $y | Out-Null; $y += $T.paso }
-  if ($n -eq 1) {
-    # Logo de la editorial abajo a la derecha, tomado de la original (ampliado).
-    $r = New-Object Drawing.Rectangle 860, 640, 100, 60
-    $dst = New-Object Drawing.Rectangle ([int](860 * $k)), ([int](640 * $k)), ([int](100 * $k)), ([int](60 * $k))
-    $g.DrawImage($img[2], $dst, $r, [Drawing.GraphicsUnit]::Pixel)
-  }
-  $g.Dispose(); $b.Save((Join-Path $Salida ('{0:00}.png' -f ($n + 2))), [Drawing.Imaging.ImageFormat]::Png); $b.Dispose()
-}
+# 02: toda la letra en una sola diapositiva (el 614 no tiene cantado; la app pasa a ella a los 3 s).
+$letra = @('Amen.', 'Amen.', 'Amen.', 'Amen, Amen, Amen.')   # así lo pidió el usuario
+$b, $g = Nuevo-Lienzo
+$y = $T.base1
+foreach ($l in $letra) { Texto $g $l $famNegra $tamLetra $tinta $T.xLetra $y | Out-Null; $y += $T.paso }
+# Logo de la editorial abajo a la derecha, tomado de la original (ampliado).
+$r = New-Object Drawing.Rectangle 860, 640, 100, 60
+$dst = New-Object Drawing.Rectangle ([int](860 * $k)), ([int](640 * $k)), ([int](100 * $k)), ([int](60 * $k))
+$g.DrawImage($img[2], $dst, $r, [Drawing.GraphicsUnit]::Pixel)
+$g.Dispose(); $b.Save((Join-Path $Salida '02.png'), [Drawing.Imaging.ImageFormat]::Png); $b.Dispose()
 
 if ($Comparar) {
-  for ($i = 1; $i -le 3; $i++) {
+  for ($i = 1; $i -le 2; $i++) {
     $nueva = [Drawing.Bitmap]::FromFile((Join-Path $Salida ('{0:00}.png' -f $i)))
     $g = [Drawing.Graphics]::FromImage($nueva)
     $ia = New-Object Drawing.Imaging.ImageAttributes

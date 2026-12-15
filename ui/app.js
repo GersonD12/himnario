@@ -326,13 +326,10 @@ function confirmarBusqueda() {
 
 /**
  * Elegir un himno (clic, Enter o número) lo abre y empieza a sonar de inmediato,
- * salvo en modo «Solo letra». Si ya es el himno actual, no lo reinicia.
+ * salvo en modo «Solo letra». Siempre empieza desde la portada, aunque ya sea el himno
+ * actual (antes seguía en la diapositiva donde se había quedado).
  */
 function abrirYReproducir(num, opciones = {}) {
-  if (S.himno && S.himno.numero === num) {
-    if (!sonando()) reproducir();
-    return true;
-  }
   return cargarHimno(num, { ...opciones, reproducir: true });
 }
 
@@ -507,13 +504,32 @@ function mostrarFin() {
   el.finTitulo.textContent = conHistorial ? 'Vistos recientemente' : 'Sugerencias';
   el.finGrilla.innerHTML = htmlTarjetas(nums);
   el.fin.hidden = false;
-  pintarPortadas(el.finGrilla.querySelectorAll('canvas'), nums, () => mio === tokenFin && !el.fin.hidden);
+  enviarFin(); // en la pantalla grande aparecen ya; las portadas llegan al pintarse
+  pintarPortadas(el.finGrilla.querySelectorAll('canvas'), nums, () => mio === tokenFin && !el.fin.hidden)
+    .then(() => { if (mio === tokenFin && !el.fin.hidden) enviarFin(); });
 }
 function ocultarFin() {
   if (el.fin.hidden) return;
   tokenFin++;
   el.fin.hidden = true;
   el.finGrilla.innerHTML = '';
+  enviarFin();
+}
+
+/** Copia las sugerencias del final a la proyección (pantalla grande o segunda pantalla: siempre). */
+function enviarFin() {
+  if (!S.proyeccionCreada) return;
+  const activo = S.proyectando && !el.fin.hidden;
+  const fin = !activo ? null : {
+    titulo: el.finTitulo.textContent,
+    items: [...el.finGrilla.querySelectorAll('[data-n]')].map((b) => {
+      const c = b.querySelector('canvas');
+      let img = '';
+      try { img = c.toDataURL('image/jpeg', 0.85); } catch { /* sin portada */ }
+      return { n: +b.dataset.n, titulo: S.porNumero.get(+b.dataset.n).titulo, img };
+    }),
+  };
+  emitTo('proyeccion', 'fin', fin).catch(() => {});
 }
 
 /** Vuelve al inicio (como el logo de YouTube): cierra el himno actual. */
@@ -541,7 +557,7 @@ for (const grilla of [el.inicioGrilla, el.finGrilla]) {
 }
 // Clic fuera de las tarjetas: quitar la pantalla final y ver la diapositiva limpia.
 el.fin.addEventListener('click', (e) => { if (!e.target.closest('[data-n]')) ocultarFin(); });
-el.marca.addEventListener('click', irAInicio);
+el.marca.addEventListener('click', () => abrirAcerca());
 
 // Miniaturas: una a una, pequeñas, liberando cada imagen al terminar.
 let tokenMini = 0;
@@ -680,7 +696,7 @@ function reproducir() {
     audio.src = src;
     // Empieza en la diapositiva actual.
     const t = S.slide === 0 ? 0 : S.himno.tiempos[S.slide - 1];
-    if (t) audio.currentTime = t / 1000;
+    audio.currentTime = (t || 0) / 1000;
   }
   audio.play().catch((e) => {
     if (e.name === 'AbortError') return; // se cambió de himno antes de empezar: no es un error
@@ -715,6 +731,9 @@ function slideParaTiempo(ms) {
 let tSync = 0;
 function sincronizar() {
   if (!S.himno || !sonando()) return;
+  // Solo el audio del himno actual mueve la letra (evita un tic tardío del anterior).
+  const actual = archivosModo().map(url);
+  if (!actual.includes(audio.src)) return;
   const k = slideParaTiempo(audio.currentTime * 1000);
   if (k !== S.ultimoAuto) {
     S.ultimoAuto = k;
@@ -1139,6 +1158,7 @@ function actualizarEstadoProyeccion() {
   el.btnProyectar.classList.toggle('activo', S.proyectando);
   el.btnProyectar.title = S.proyectando ? 'Dejar de proyectar (Esc)' : 'Proyectar (F5 · F)';
   enviarCtl();
+  enviarFin();
 }
 
 /*
@@ -1191,6 +1211,10 @@ listen('ctl', ({ payload: c }) => {
       break;
     case 'ir': if (S.himno) irALinea(c.v); break;
     case 'salir': quitarProyeccion(); break;
+    // Sugerencias del final en la pantalla grande.
+    case 'abrir': abrirYReproducir(c.v); break;
+    case 'agregar': agregarALista(c.v); break;
+    case 'cerrar-fin': ocultarFin(); break;
   }
 });
 
@@ -1203,6 +1227,7 @@ listen('proyeccion-lista', () => {
   enviarProyeccion();
   ctlUltimo = '';
   enviarCtl();
+  enviarFin();
   if (!S.misma) T.window.getCurrentWindow().setFocus();
 });
 listen('proyeccion-oculta', () => { S.proyectando = false; actualizarEstadoProyeccion(); });
@@ -1671,7 +1696,13 @@ async function abrirAcerca() {
   $('#acerca').showModal();
 }
 $('#acerca-web').addEventListener('click', () => invoke('abrir_sitio_web').catch((e) => aviso(String(e))));
+$('#acerca-calet').addEventListener('click', () => invoke('abrir_calet').catch((e) => aviso(String(e))));
 document.getElementById('btn-acerca').addEventListener('click', abrirAcerca);
+for (const m of document.querySelectorAll('.logo-bienvenida, #bienvenida h1')) {
+  m.style.cursor = 'pointer';
+  m.title = 'Acerca de Himnario';
+  m.addEventListener('click', abrirAcerca);
+}
 document.querySelector('.ver-acerca').addEventListener('click', (e) => { e.preventDefault(); abrirAcerca(); });
 
 // ---------------- Eventos de la interfaz ----------------

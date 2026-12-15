@@ -14,7 +14,7 @@ type Res<T> = Result<T, String>;
 /// Nombre del desarrollador.
 const DESARROLLADOR: &str = "GPM";
 /// Página web del desarrollador. Vacío = no se muestra el botón.
-const SITIO_WEB: &str = "";
+const SITIO_WEB: &str = "https://gersond12.github.io/";
 const PROPOSITO: &str =
     "Creado con el propósito de mejorar la adoración en las iglesias: \
      una herramienta sencilla, rápida y confiable para alabar a Dios.";
@@ -45,6 +45,16 @@ fn abrir_sitio_web(app: AppHandle) -> Res<()> {
         return Err("Sin sitio web configurado".into());
     }
     app.opener().open_url(SITIO_WEB, None::<&str>).map_err(texto)
+}
+
+/// Sitio recomendado de juegos bíblicos.
+const CALET: &str = "https://calet.app/";
+
+/// Abre en el navegador solo calet.app (no acepta otras URL).
+#[tauri::command]
+fn abrir_calet(app: AppHandle) -> Res<()> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener().open_url(CALET, None::<&str>).map_err(texto)
 }
 
 fn texto<E: std::fmt::Display>(e: E) -> String {
@@ -305,6 +315,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             acerca,
             abrir_sitio_web,
+            abrir_calet,
             elegir_carpeta,
             carpeta_incluida,
             cargar_biblioteca,

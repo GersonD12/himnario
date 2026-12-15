@@ -156,7 +156,7 @@ pub fn cargar(elegida: &Path) -> Result<Biblioteca, String> {
             tema,
             dir,
             diapositivas,
-            tiempos: meta.map(|m| m.tiempos.clone()).unwrap_or_default(),
+            tiempos: tiempos_de(num, meta),
             cantado: can,
             instrumental: ins,
         });
@@ -172,6 +172,15 @@ pub fn cargar(elegida: &Path) -> Result<Biblioteca, String> {
         temas,
         avisos,
     })
+}
+
+/// Tiempos de cambio de diapositiva. El 614 «Amenes» viene sin tiempos en index.html (y sin cantado
+/// real): portada y, a los 3 s, la diapositiva con toda la letra.
+fn tiempos_de(num: u32, meta: Option<&Meta>) -> Vec<u32> {
+    match meta.map(|m| m.tiempos.clone()).unwrap_or_default() {
+        t if t.is_empty() && num == 614 => vec![3000],
+        t => t,
+    }
 }
 
 /// Acepta la carpeta del himnario o la carpeta que la contiene.

@@ -393,7 +393,14 @@ foreach ($prop in $json.himnos.PSObject.Properties) {
   }
   # 4) Diapositivas transcritas a mano mirando las imágenes (correcciones-manuales.json).
   if ($man) {
+    # «total»: número de diapositivas que debe quedar (p. ej. 614: portada + toda la letra).
+    $total = $man.Value.PSObject.Properties['total']
+    if ($total -and [int]$total.Value -lt $h.d.Count) {
+      $h.d = @($h.d[0..([int]$total.Value - 1)])
+      $cambiosH.Add(("quedan {0} diapositivas (correcciones-manuales.json)" -f $total.Value))
+    }
     foreach ($ds in $man.Value.PSObject.Properties) {
+      if ($ds.Name -eq 'total') { continue }
       $i = [int]$ds.Name
       if ($i -lt 1 -or $i -ge $h.d.Count) { $avisos.Add("AVISO: correcciones-manuales.json nombra la diapositiva $i, que no existe"); continue }
       $antes = ($h.d[$i].l -join ' / ')

@@ -426,6 +426,15 @@ input[type=color] { width: 38px; height: 28px; padding: 0 2px; border: 1px solid
 .acerca .proposito { font: 16px/1.55 var(--serif); margin: 18px 0; }
 .acerca .autor { margin: 0 0 18px; }
 .acerca .autor b { color: var(--acento); }
+.acerca .calet {
+  display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 18px; padding: 12px 14px;
+  text-align: left; font: inherit; font-size: 14px; line-height: 1.45; color: inherit; cursor: pointer;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: 12px;
+}
+.acerca .calet:hover { background: rgba(255,255,255,.1); }
+.acerca .calet img { width: 56px; height: 56px; flex: none; }
+.acerca .calet b { display: block; margin-bottom: 2px; }
+.acerca .calet u { color: var(--acento); }
 .pie.centrado { justify-content: center; gap: 10px; }
 .credito-bienvenida { position: fixed; bottom: 18px; left: 0; right: 0; text-align: center; margin: 0; }
 .credito-bienvenida a { color: var(--texto-2); text-decoration: none; font-size: 13px; }
