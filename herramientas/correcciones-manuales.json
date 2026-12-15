@@ -2,12 +2,10 @@
   "nota": "Transcritas a mano mirando las diapositivas (imágenes). Tienen prioridad sobre el OCR y sobre el texto de la app. d = número de diapositiva (la 0 es la portada); e = etiqueta del pie («Coro» o número de estrofa).",
   "himnos": {
     "312": {
-      "3": { "e": "Coro", "l": ["Juntará todo el trigo en su troje,", "mas al viento el tamo esparcirá."] },
-      "4": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] },
-      "7": { "e": "Coro", "l": ["Juntará todo el trigo en su troje,", "mas al viento el tamo esparcirá."] },
-      "8": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] },
-      "11": { "e": "Coro", "l": ["Juntará todo el trigo en su troje,", "mas al viento el tamo esparcirá."] },
-      "12": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] }
+      "3": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] },
+      "6": { "e": "Coro", "l": ["Juntará todo el trigo en su troje,", "mas al viento el tamo esparcirá."] },
+      "7": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] },
+      "10": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] }
     },
     "521": {
       "1": { "e": "1", "l": ["Al Cristo ved,", "de Dios el Hijo eterno;", "ved al Señor,", "el grande Creador;"] },
