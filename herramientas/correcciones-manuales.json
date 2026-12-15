@@ -3,9 +3,8 @@
   "himnos": {
     "312": {
       "3": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] },
-      "6": { "e": "Coro", "l": ["Juntará todo el trigo en su troje,", "mas al viento el tamo esparcirá."] },
-      "7": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] },
-      "10": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] }
+      "6": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] },
+      "9": { "e": "", "l": ["¿Te hallas listo?,", "¿te hallas listo para el tribunal?"] }
     },
     "521": {
       "1": { "e": "1", "l": ["Al Cristo ved,", "de Dios el Hijo eterno;", "ved al Señor,", "el grande Creador;"] },
