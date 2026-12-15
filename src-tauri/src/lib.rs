@@ -78,8 +78,10 @@ async fn elegir_carpeta(app: AppHandle) -> Option<String> {
 #[tauri::command]
 fn carpeta_incluida(app: AppHandle) -> Option<String> {
     let d = app.path().resource_dir().ok()?.join("contenido");
-    d.join("Letra")
-        .is_dir()
+    // Con plantillas, «Letra» puede quedar vacía (y el instalador no incluye carpetas vacías).
+    ["Letra", "Musica", "Plantillas"]
+        .iter()
+        .any(|c| d.join(c).is_dir())
         .then(|| d.to_string_lossy().into_owned())
 }
 
@@ -155,6 +157,15 @@ async fn config_guardar(app: AppHandle, valor: serde_json::Value) -> Res<()> {
 #[tauri::command]
 async fn letras_leer(carpeta: String) -> serde_json::Value {
     tauri::async_runtime::spawn_blocking(move || leer_json(&Path::new(&carpeta).join("letras.json")))
+        .await
+        .unwrap_or(serde_json::Value::Null)
+}
+
+/// Lee `plantillas.json` de la carpeta de himnos: imágenes que comparten varios himnos en
+/// «Imágenes originales» (su letra se dibuja encima). `Null` si no existe.
+#[tauri::command]
+async fn plantillas_leer(carpeta: String) -> serde_json::Value {
+    tauri::async_runtime::spawn_blocking(move || leer_json(&Path::new(&carpeta).join("plantillas.json")))
         .await
         .unwrap_or(serde_json::Value::Null)
 }
@@ -324,6 +335,7 @@ pub fn run() {
             datos_leer,
             datos_guardar,
             letras_leer,
+            plantillas_leer,
             elegir_imagen_fondo,
             pantallas,
             proyeccion_abrir,

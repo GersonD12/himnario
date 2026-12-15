@@ -35,6 +35,7 @@ const S = {
   num: '', numTimer: 0,
   letras: null,          // letras.json de la carpeta (texto sacado de las diapositivas)
   letrasUsuario: {},     // correcciones hechas a mano: { "245": { ref, d: [...] } }
+  plantillas: new Map(), // número de himno → plantilla de plantillas.json ({ imagen, tono })
 };
 
 const el = {};
@@ -120,6 +121,9 @@ async function cargar(carpeta) {
   const letras = await invoke('letras_leer', { carpeta: bib.carpeta }).catch(() => null);
   S.letras = letras && letras.himnos ? letras.himnos : null;
   invalidarIndiceLetras();
+  const pl = await invoke('plantillas_leer', { carpeta: bib.carpeta }).catch(() => null);
+  S.plantillas = leerPlantillas(pl);
+  sincronizarPlantillas();
 
   el.bienvenida.hidden = true;
   el.app.hidden = false;
@@ -374,22 +378,74 @@ function letraDe(h) {
   return S.letrasUsuario[h.numero] || (S.letras && S.letras[h.numero]) || null;
 }
 
-/** ¿Se muestra la letra generada para el himno actual? */
+// ---------------- Plantillas (plantillas.json) ----------------
+// En «Imágenes originales», los himnos de una plantilla no usan sus diapositivas: se dibuja su
+// letra sobre una imagen que comparten varios himnos, siempre con el mismo diseño.
+
+/** plantillas.json → Map(número → { imagen (URL), tono, velo, foco }). Rangos: "1-21", "30, 32, 40-45". */
+function leerPlantillas(json) {
+  const m = new Map();
+  for (const p of (json && json.plantillas) || []) {
+    if (!p || !p.imagen || p.himnos == null) continue;
+    const pl = { id: p.id || p.imagen, imagen: url(p.imagen), tono: p.tono === 'oscuro' ? 'oscuro' : 'claro', velo: +p.velo || 1,
+      foco: p.foco == null ? 0.5 : Math.min(1, Math.max(0, +p.foco || 0)) };
+    for (const parte of String(p.himnos).split(',')) {
+      const [a, b] = parte.split('-').map((s) => parseInt(s, 10));
+      if (!(a > 0)) continue;
+      for (let n = a; n <= (b >= a ? b : a); n++) m.set(n, pl);
+    }
+  }
+  return m;
+}
+
+/** Plantilla del himno (solo si tiene letra en texto, que es lo que se dibuja). */
+function plantillaDe(h) {
+  return (h && S.plantillas.get(h.numero) && letraDe(h)) ? S.plantillas.get(h.numero) : null;
+}
+
+/**
+ * A un himno de plantilla se le pueden quitar las diapositivas (imágenes): entonces su número de
+ * diapositivas sale de la letra. `diapositivas` queda con nombres vacíos, solo para contarlas.
+ */
+function sincronizarPlantillas() {
+  for (const h of S.bib.himnos) {
+    const letra = plantillaDe(h) && letraDe(h);
+    if (!letra || (h.diapositivas.length && h.diapositivas[0])) continue;
+    h.diapositivas = letra.d.map(() => '');
+  }
+}
+
+/** ¿Se usa la plantilla para el himno? (en «Imágenes originales») */
+function modoPlantilla(h = S.himno) {
+  return S.cfg.presentacion !== 'texto' && !!plantillaDe(h);
+}
+
+/** ¿La diapositiva se dibuja (letra generada o plantilla) en vez de mostrar una imagen? */
 function modoTexto(h = S.himno) {
-  return S.cfg.presentacion === 'texto' && !!letraDe(h);
+  return (S.cfg.presentacion === 'texto' && !!letraDe(h)) || modoPlantilla(h);
+}
+
+/** Imagen propia del himno: su primera diapositiva o, si no tiene, la de su plantilla. */
+function imagenDelHimno(h) {
+  if (h && h.diapositivas[0]) return url(h.dir + '/' + h.diapositivas[0]);
+  return h && S.plantillas.get(h.numero) ? S.plantillas.get(h.numero).imagen : null;
 }
 
 function fondoSrcDe(h) {
   const e = S.cfg.estilo;
   if (e.fondo === 'incluido') return 'fondos/' + (e.fondoIncluido || FONDOS_INCLUIDOS[0].archivo);
-  if (e.fondo === 'original') return h && h.diapositivas[0] ? url(h.dir + '/' + h.diapositivas[0]) : null;
+  if (e.fondo === 'original') return imagenDelHimno(h);
   if (e.fondo === 'imagen' && e.imagen) return T.core.convertFileSrc(e.imagen);
   return null;
 }
 
-/** Datos de la diapositiva `i` para dibujarla como texto. */
-function diapoTexto(h, i, letra = letraDe(h)) {
+/**
+ * Datos de la diapositiva `i` para dibujarla como texto. Con `conPlantilla`, en «Imágenes
+ * originales» lleva la plantilla del himno (las muestras de «Personalizar» la omiten).
+ */
+function diapoTexto(h, i, letra = letraDe(h), conPlantilla = true) {
   const d = (letra && letra.d && letra.d[i]) || { l: [], e: '' };
+  const pl = conPlantilla && modoPlantilla(h) ? plantillaDe(h) : null;
   return {
     esTitulo: i === 0,
     numero: h.numero,
@@ -397,7 +453,9 @@ function diapoTexto(h, i, letra = letraDe(h)) {
     ref: (letra && letra.ref) || '',
     lineas: d.l || [],
     estrofa: S.cfg.estilo.estrofa ? (d.e || '') : '',
-    fondoSrc: fondoSrcDe(h),
+    etiqueta: d.e || '',
+    plantilla: pl ? { id: pl.id, tono: pl.tono, velo: pl.velo, foco: pl.foco } : null,
+    fondoSrc: pl ? pl.imagen : fondoSrcDe(h),
   };
 }
 
@@ -466,9 +524,10 @@ async function pintarPortadas(lienzos, nums, vigente, alPintar) {
     const h = S.porNumero.get(nums[i]);
     try {
       if (modoTexto(h)) {
-        const bmp = await bitmapFondo(fondoSrcDe(h));
+        const d = diapoTexto(h, 0);
+        const bmp = await bitmapFondo(d.fondoSrc);
         if (!vigente()) return;
-        dibujarTexto(lienzos[i], diapoTexto(h, 0), S.cfg.estilo, bmp);
+        dibujarTexto(lienzos[i], d, S.cfg.estilo, bmp);
       } else if (h.diapositivas[0]) {
         const bmp = await decodificar(url(h.dir + '/' + h.diapositivas[0]), 480);
         if (vigente()) dibujarContain(lienzos[i], bmp);
@@ -572,7 +631,7 @@ async function pintarMiniaturas() {
   const lienzos = el.miniaturas.querySelectorAll('canvas');
   if (modoTexto(h)) {
     const letra = letraDe(h);
-    const bmp = await bitmapFondo(fondoSrcDe(h));
+    const bmp = await bitmapFondo(diapoTexto(h, 0, letra).fondoSrc);
     for (let i = 0; i < lienzos.length; i++) {
       if (mio !== tokenMini) return;
       try { dibujarTexto(lienzos[i], diapoTexto(h, i, letra), S.cfg.estilo, bmp); } catch (e) { console.error(e); }
@@ -594,11 +653,14 @@ async function pintarMiniaturas() {
 let tokenVista = 0;
 let vistaBmp = null, vistaSrc = null;
 async function pintarVista() {
-  const src = slideUrl(S.slide);
+  const h = S.himno;
+  // Diapositiva dibujada (letra generada o plantilla): puede no tener imagen propia.
+  const dibujada = !!h && S.slide < h.diapositivas.length && modoTexto();
+  const src = dibujada ? null : slideUrl(S.slide);
   const mio = ++tokenVista;
-  el.vistaLienzo.hidden = !src;
-  el.vistaVacia.hidden = !!src;
-  if (src && modoTexto()) {
+  el.vistaLienzo.hidden = !(src || dibujada);
+  el.vistaVacia.hidden = !!(src || dibujada);
+  if (dibujada) {
     vistaBmp?.close(); vistaBmp = null; vistaSrc = null;
     const d = diapoTexto(S.himno, S.slide);
     await bitmapFondo(d.fondoSrc);
@@ -646,6 +708,8 @@ function mostrarSlide() {
 
 /** Vuelve a dibujar todo lo que muestra la letra (tras cambiar el estilo o la letra). */
 function refrescarLetra() {
+  sincronizarPlantillas(); // la letra corregida puede tener otro número de diapositivas
+  if (S.himno) S.slide = Math.min(S.slide, Math.max(0, S.himno.diapositivas.length - 1));
   renderHimno();
   mostrarSlide();
   pintarMuestra(); // vista previa del modal «Personalizar», si está abierto
@@ -1535,7 +1599,7 @@ function pintarMuestra() {
     if (!el.personalizar.open) return;
     const ej = ejemploMuestra();
     if (!ej) return;
-    await pintarTextoEn(el.ajMuestra, diapoTexto(ej.h, ej.i, ej.letra));
+    await pintarTextoEn(el.ajMuestra, diapoTexto(ej.h, ej.i, ej.letra, false));
   });
 }
 

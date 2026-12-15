@@ -52,8 +52,36 @@ Write-Host "Destino: $Destino"
 
 # ---------- Diapositivas, índice y letras ----------
 $t0 = Get-Date
-& robocopy (Join-Path $raiz 'Letra') (Join-Path $Destino 'Letra') '*.jpg' '*.jpeg' '*.png' '*.webp' /E /XF 'Thumbs.db' '.DS_Store' /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
+# Plantillas (plantillas.json + Plantillas/): imágenes compartidas por varios himnos. Esos himnos
+# ya no llevan sus diapositivas: la letra se dibuja sobre la plantilla. plantillas.json se toma
+# del origen si lo tiene; si no, se conserva el del destino.
+if (Test-Path (Join-Path $raiz 'plantillas.json')) { Copy-Item (Join-Path $raiz 'plantillas.json') $Destino -Force }
+if (Test-Path (Join-Path $raiz 'Plantillas')) {
+  & robocopy (Join-Path $raiz 'Plantillas') (Join-Path $Destino 'Plantillas') /E /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
+  if ($LASTEXITCODE -ge 8) { throw "robocopy falló copiando Plantillas ($LASTEXITCODE)" }
+}
+$conPlantilla = New-Object 'System.Collections.Generic.HashSet[int]'
+$jsonPl = Join-Path $Destino 'plantillas.json'
+if (Test-Path $jsonPl) {
+  foreach ($pl in (Get-Content $jsonPl -Raw -Encoding UTF8 | ConvertFrom-Json).plantillas) {
+    foreach ($parte in ([string]$pl.himnos -split ',')) {
+      $a, $b = ($parte -split '-') | ForEach-Object { [int]$_.Trim() }
+      if (-not $b) { $b = $a }
+      for ($n = $a; $n -le $b; $n++) { [void]$conPlantilla.Add($n) }
+    }
+  }
+}
+$sinDiapositivas = @(Get-ChildItem (Join-Path $raiz 'Letra') -Directory |
+  Where-Object { $_.Name -match '^(\d+)' -and $conPlantilla.Contains([int]$Matches[1]) } | ForEach-Object Name)
+$excluir = @()
+if ($sinDiapositivas.Count) { $excluir = @('/XD') + $sinDiapositivas }
+& robocopy (Join-Path $raiz 'Letra') (Join-Path $Destino 'Letra') '*.jpg' '*.jpeg' '*.png' '*.webp' /E /XF 'Thumbs.db' '.DS_Store' @excluir /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "robocopy falló copiando Letra ($LASTEXITCODE)" }
+foreach ($d in $sinDiapositivas) {
+  $dd = Join-Path $Destino "Letra\$d"
+  if (Test-Path $dd) { Remove-Item $dd -Recurse -Force }
+}
+if ($conPlantilla.Count) { Write-Host "Himnos con plantilla (sin diapositivas): $($conPlantilla.Count)" }
 New-Item -ItemType Directory -Force (Join-Path $Destino 'Resources') | Out-Null
 Copy-Item (Join-Path $raiz 'Resources\index.html') (Join-Path $Destino 'Resources\index.html') -Force
 if (Test-Path (Join-Path $raiz 'letras.json')) { Copy-Item (Join-Path $raiz 'letras.json') $Destino -Force }

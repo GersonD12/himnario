@@ -185,7 +185,9 @@ fn tiempos_de(num: u32, meta: Option<&Meta>) -> Vec<u32> {
 
 /// Acepta la carpeta del himnario o la carpeta que la contiene.
 fn resolver_raiz(p: &Path) -> Option<PathBuf> {
-    let es_raiz = |d: &Path| d.join("Letra").is_dir() || d.join("Musica").is_dir();
+    let es_raiz = |d: &Path| {
+        d.join("Letra").is_dir() || d.join("Musica").is_dir() || d.join("Plantillas").is_dir()
+    };
     if es_raiz(p) {
         return Some(p.to_path_buf());
     }
