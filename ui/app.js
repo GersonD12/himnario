@@ -658,7 +658,8 @@ function irSlide(i, { desdeAudio = false } = {}) {
   if (!desdeAudio) ocultarFin();
   if (i === S.slide) return;
   S.slide = i;
-  if (!desdeAudio && sonando()) {
+  // También en pausa: así, al reanudar, el audio sigue desde la diapositiva elegida.
+  if (!desdeAudio && audioDelHimno()) {
     const t = i === 0 ? 0 : h.tiempos[i - 1];
     if (t !== undefined) {
       audio.currentTime = t / 1000;
@@ -683,6 +684,11 @@ function anterior() {
 // ---------------- Audio ----------------
 
 function sonando() { return !audio.paused && !audio.ended; }
+
+/** ¿Está cargado (sonando o en pausa) el audio del himno y modo actuales? */
+function audioDelHimno() {
+  return !!audio.getAttribute('src') && archivosModo().map(url).includes(audio.src);
+}
 
 function archivosModo() {
   const h = S.himno;
