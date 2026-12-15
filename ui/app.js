@@ -546,7 +546,11 @@ function irAInicio() {
 for (const grilla of [el.inicioGrilla, el.finGrilla]) {
   grilla.addEventListener('click', (e) => {
     const b = e.target.closest('[data-n]');
-    if (b) abrirYReproducir(+b.dataset.n);
+    if (!b) return;
+    // Las tarjetas están dentro de la vista, cuyo clic pasa a la siguiente diapositiva:
+    // sin esto el himno recién abierto saltaba a la segunda diapositiva.
+    e.stopPropagation();
+    abrirYReproducir(+b.dataset.n);
   });
   grilla.addEventListener('contextmenu', (e) => {
     const b = e.target.closest('[data-n]');
