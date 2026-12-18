@@ -4,17 +4,20 @@ Aplicación ligera y rápida para buscar, reproducir y proyectar himnos en la ig
 
 Hecha con **Rust + Tauri 2**: el programa pesa unos pocos MB y usa el motor web que ya viene con Windows (WebView2).
 
-> El código de este repositorio **no incluye** letras ni audios. Hay dos instaladores:
-> - **Liviano** (~1,5 MB): cada iglesia elige su propia carpeta de himnos.
-> - **Completo** (~1,6 GB): trae los himnos dentro; se instala y listo. Se genera a partir de una carpeta de himnos
->   propia (ver «Instalador completo»). Respete los derechos de autor del contenido al repartirlo.
+**[⬇ Descargar Himnario para Windows](https://github.com/GersonD12/himnario/releases/latest)** (instalador completo, 1,25 GB, con los himnos incluidos)
 
-## Instalar (Windows 10/11)
+> El código de este repositorio **no incluye** letras ni audios; el instalador completo sí los trae. Se puede compilar de dos formas:
+> - **Completo** (~1,25 GB): trae los himnos dentro; se instala y listo. Es el que se publica en la página de descargas.
+>   Se genera a partir de una carpeta de himnos propia (ver «Instalador completo»).
+> - **Liviano** (~1,5 MB): sin himnos; cada iglesia elige su propia carpeta.
 
-1. **Descargar** `Himnario_x.y.z_x64-setup.exe`.
+## Instalar (Windows 10/11, 64 bits)
+
+1. **Descargar** `Himnario_x.y.z_x64-setup.exe` de la [página de descargas](https://github.com/GersonD12/himnario/releases/latest) (en *Assets*).
 2. **Instalar**: doble clic → Siguiente → Instalar. No pide permisos de administrador.
-3. **Elegir carpeta**: al abrir por primera vez, pulse **«Elegir carpeta de himnos»** y seleccione la carpeta del himnario
-   (la que contiene `Letra` y `Musica`), o arrástrela a la ventana. La app la recuerda.
+   Si aparece «Windows protegió su PC», pulse **Más información → Ejecutar de todas formas** (el instalador no tiene firma digital).
+3. **Abrir**: los himnos ya vienen incluidos. Con el instalador liviano, pulse **«Elegir carpeta de himnos»** y seleccione la carpeta
+   del himnario (la que contiene `Letra` y `Musica`), o arrástrela a la ventana. La app la recuerda.
 
 ## Uso rápido
 
@@ -103,4 +106,7 @@ Al abrirse, la app usa los himnos incluidos; en **⚙ Ajustes** se puede elegir 
 
 ## Licencia
 
-Código: MIT. El contenido de los himnos pertenece a sus autores y no se distribuye con la app.
+Código: [GNU GPL v3](LICENSE).
+
+Esta licencia cubre solo el código. El desarrollador no posee derechos sobre ninguna letra ni música de los himnos; pertenecen a sus
+respectivos autores. La aplicación se comparte únicamente con el fin de dar a conocer la Palabra de Dios.

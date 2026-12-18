@@ -3,7 +3,7 @@ name = "himnario"
 version = "0.1.0"
 description = "Himnario: letra y audio de himnos, ligero y rápido"
 edition = "2021"
-license = "MIT"
+license = "GPL-3.0-only"
 
 [lib]
 name = "himnario_lib"
