@@ -94,13 +94,7 @@ function url(rel) {
   return T.core.convertFileSrc(S.base + S.sep + rel.replaceAll('/', S.sep));
 }
 
-function mostrarApp() {
-  el.bienvenida.hidden = true;
-  el.app.hidden = false;
-}
-
 function mostrarBienvenida(error) {
-  document.body.classList.remove('cargando');
   el.app.hidden = true;
   el.bienvenida.hidden = false;
   el.bienvenidaError.hidden = !error;
@@ -135,8 +129,8 @@ async function cargar(carpeta) {
   S.plantillas = leerPlantillas(pl);
   sincronizarPlantillas();
 
-  mostrarApp();
-  document.body.classList.remove('cargando');
+  el.bienvenida.hidden = true;
+  el.app.hidden = false;
   renderIndice();
   renderLista();
   renderListasGuardadas();
@@ -558,13 +552,10 @@ function renderInicio() {
   el.inicioGrilla.innerHTML = htmlTarjetas(nums);
   const fondo = el.inicioFondo;
   ctx2d(fondo).clearRect(0, 0, fondo.width, fondo.height);
-  // Las portadas se dibujan después de que la lista ya se ve.
-  requestAnimationFrame(() => setTimeout(() => {
-    pintarPortadas(el.inicioGrilla.querySelectorAll('canvas'), nums, () => mio === tokenInicio, (i, c) => {
-      // La primera portada, ampliada y difuminada, hace de fondo.
-      if (i === 0) ctx2d(fondo).drawImage(c, 0, 0, fondo.width, fondo.height);
-    });
-  }));
+  pintarPortadas(el.inicioGrilla.querySelectorAll('canvas'), nums, () => mio === tokenInicio, (i, c) => {
+    // La primera portada, ampliada y difuminada, hace de fondo.
+    if (i === 0) ctx2d(fondo).drawImage(c, 0, 0, fondo.width, fondo.height);
+  });
 }
 
 // Final del himno: la última diapositiva se ve oscurecida y difuminada, con tres sugerencias encima.
@@ -1893,11 +1884,6 @@ listen('tauri://drag-drop', (e) => {
 
 // ---------------- Inicio ----------------
 
-// Sombras y difuminados: se activan cuando la ventana ya se pintó (ver estilo.css).
-const marcarPintado = () => document.body.classList.add('pintado');
-new PerformanceObserver(marcarPintado).observe({ type: 'paint', buffered: true });
-setTimeout(marcarPintado, 3000); // por si el motor no avisa
-
 (async function iniciar() {
   const leer = (cmd, args) => invoke(cmd, args).catch(() => null);
   const [guardada, lu, incluida] = await Promise.all([
@@ -1928,9 +1914,6 @@ setTimeout(marcarPintado, 3000); // por si el motor no avisa
   S.incluida = incluida;
   const carpeta = S.cfg.carpeta || S.incluida;
   if (!carpeta) return mostrarBienvenida();
-  // La ventana se ve de inmediato; los himnos aparecen al terminar de leerlos.
-  document.body.classList.add('cargando');
-  mostrarApp();
   try {
     await cargar(carpeta);
   } catch (e) {

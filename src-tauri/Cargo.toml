@@ -1,6 +1,6 @@
 [package]
 name = "himnario"
-version = "0.1.1"
+version = "0.1.2"
 description = "Himnario: letra y audio de himnos, ligero y rápido"
 edition = "2021"
 license = "GPL-3.0-only"
