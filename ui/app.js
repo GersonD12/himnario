@@ -94,7 +94,13 @@ function url(rel) {
   return T.core.convertFileSrc(S.base + S.sep + rel.replaceAll('/', S.sep));
 }
 
+function mostrarApp() {
+  el.bienvenida.hidden = true;
+  el.app.hidden = false;
+}
+
 function mostrarBienvenida(error) {
+  document.body.classList.remove('cargando');
   el.app.hidden = true;
   el.bienvenida.hidden = false;
   el.bienvenidaError.hidden = !error;
@@ -107,7 +113,13 @@ async function elegirCarpeta() {
 }
 
 async function cargar(carpeta) {
+  // Las tres lecturas a la vez. Letras y plantillas se piden en la carpeta elegida; si la raíz
+  // real resulta ser una subcarpeta, se vuelven a leer ahí.
+  const leerTextos = (c) => Promise.all(['letras_leer', 'plantillas_leer']
+    .map((cmd) => invoke(cmd, { carpeta: c }).catch(() => null)));
+  const anticipo = leerTextos(carpeta);
   const bib = await invoke('cargar_biblioteca', { carpeta });
+  const [letras, pl] = await (bib.carpeta === carpeta ? anticipo : leerTextos(bib.carpeta));
   detenerAudio();
   S.bib = bib;
   S.base = bib.carpeta;
@@ -118,21 +130,18 @@ async function cargar(carpeta) {
   S.cfg.carpeta = carpeta;
   S.lista = (S.cfg.lista || []).filter((n) => S.porNumero.has(n));
   guardarCfg();
-  const letras = await invoke('letras_leer', { carpeta: bib.carpeta }).catch(() => null);
   S.letras = letras && letras.himnos ? letras.himnos : null;
   invalidarIndiceLetras();
-  const pl = await invoke('plantillas_leer', { carpeta: bib.carpeta }).catch(() => null);
   S.plantillas = leerPlantillas(pl);
   sincronizarPlantillas();
 
-  el.bienvenida.hidden = true;
-  el.app.hidden = false;
+  mostrarApp();
+  document.body.classList.remove('cargando');
   renderIndice();
   renderLista();
   renderListasGuardadas();
   renderHimno();
   if (bib.avisos.length) console.warn(bib.avisos);
-  el.buscar.focus();
 }
 
 // ---------------- Índice y búsqueda ----------------
@@ -346,6 +355,7 @@ function modoDisponible(h, modo) {
 }
 
 function cargarHimno(num, { reproducir: rep = false, desdeLista = false } = {}) {
+  if (!S.bib) return false; // todavía cargando
   const h = S.porNumero.get(num);
   if (!h) { aviso(`No existe el himno ${num}`); return false; }
   detenerAudio();
@@ -548,10 +558,13 @@ function renderInicio() {
   el.inicioGrilla.innerHTML = htmlTarjetas(nums);
   const fondo = el.inicioFondo;
   ctx2d(fondo).clearRect(0, 0, fondo.width, fondo.height);
-  pintarPortadas(el.inicioGrilla.querySelectorAll('canvas'), nums, () => mio === tokenInicio, (i, c) => {
-    // La primera portada, ampliada y difuminada, hace de fondo.
-    if (i === 0) ctx2d(fondo).drawImage(c, 0, 0, fondo.width, fondo.height);
-  });
+  // Las portadas se dibujan después de que la lista ya se ve.
+  requestAnimationFrame(() => setTimeout(() => {
+    pintarPortadas(el.inicioGrilla.querySelectorAll('canvas'), nums, () => mio === tokenInicio, (i, c) => {
+      // La primera portada, ampliada y difuminada, hace de fondo.
+      if (i === 0) ctx2d(fondo).drawImage(c, 0, 0, fondo.width, fondo.height);
+    });
+  }));
 }
 
 // Final del himno: la última diapositiva se ve oscurecida y difuminada, con tres sugerencias encima.
@@ -1390,7 +1403,11 @@ document.addEventListener('keydown', manejarTecla);
 
 // Los botones y deslizadores no se quedan con el foco: así las flechas y el Espacio
 // siempre controlan las diapositivas y el audio.
+// Como en YouTube, el buscador solo recibe el teclado mientras se usa: al hacer clic en
+// cualquier otro lugar suelta el foco y los atajos quedan libres.
 document.addEventListener('mousedown', (e) => {
+  const campo = document.activeElement;
+  if (campo.matches('input, select') && !campo.closest('dialog') && !campo.contains(e.target)) campo.blur();
   if (e.target.closest('button') && !e.target.closest('dialog')) e.preventDefault();
 });
 for (const x of [el.volumen, el.listasGuardadas]) {
@@ -1876,8 +1893,15 @@ listen('tauri://drag-drop', (e) => {
 
 // ---------------- Inicio ----------------
 
+// Sombras y difuminados: se activan cuando la ventana ya se pintó (ver estilo.css).
+const marcarPintado = () => document.body.classList.add('pintado');
+new PerformanceObserver(marcarPintado).observe({ type: 'paint', buffered: true });
+setTimeout(marcarPintado, 3000); // por si el motor no avisa
+
 (async function iniciar() {
-  const guardada = await invoke('config_leer').catch(() => null);
+  const leer = (cmd, args) => invoke(cmd, args).catch(() => null);
+  const [guardada, lu, incluida] = await Promise.all([
+    leer('config_leer'), leer('datos_leer', { nombre: 'letras-usuario' }), leer('carpeta_incluida')]);
   if (guardada && typeof guardada === 'object') {
     S.cfg = { ...CFG_DEF, ...guardada };
     // v0.1.0 guardaba «Solo letra» como modo por defecto sin que nadie lo eligiera.
@@ -1890,7 +1914,6 @@ listen('tauri://drag-drop', (e) => {
     }
   }
   S.cfg.version = CFG_DEF.version;
-  const lu = await invoke('datos_leer', { nombre: 'letras-usuario' }).catch(() => null);
   if (lu && typeof lu === 'object') S.letrasUsuario = lu;
   aplicarTema();
   aplicarAnchoIndice();
@@ -1902,9 +1925,12 @@ listen('tauri://drag-drop', (e) => {
   alternarMiniaturas(S.cfg.miniaturas !== false);
   // Instalador completo: los himnos vienen incluidos y se usan si no se eligió otra carpeta
   // (o si la elegida ya no existe).
-  S.incluida = await invoke('carpeta_incluida').catch(() => null);
+  S.incluida = incluida;
   const carpeta = S.cfg.carpeta || S.incluida;
   if (!carpeta) return mostrarBienvenida();
+  // La ventana se ve de inmediato; los himnos aparecen al terminar de leerlos.
+  document.body.classList.add('cargando');
+  mostrarApp();
   try {
     await cargar(carpeta);
   } catch (e) {
