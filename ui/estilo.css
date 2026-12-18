@@ -435,6 +435,7 @@ input[type=color] { width: 38px; height: 28px; padding: 0 2px; border: 1px solid
 .acerca .calet img { width: 56px; height: 56px; flex: none; }
 .acerca .calet b { display: block; margin-bottom: 2px; }
 .acerca .calet u { color: var(--acento); }
+.acerca .derechos { font-size: 12px; line-height: 1.5; margin: 16px 0; }
 .pie.centrado { justify-content: center; gap: 10px; }
 .credito-bienvenida { position: fixed; bottom: 18px; left: 0; right: 0; text-align: center; margin: 0; }
 .credito-bienvenida a { color: var(--texto-2); text-decoration: none; font-size: 13px; }
